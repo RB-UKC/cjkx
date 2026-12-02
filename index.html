@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <title>CJKX｜旗津聯合王國證券交易所</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="overview">
+        <span class="brand-mark">C</span>
+        <span><b>CJKX</b><small>CIJIN KINGDOM EXCHANGE</small></span>
+      </a>
+      <div class="side-label">交易所</div>
+      <button class="nav-item active" data-page="overview"><span>▦</span> 市場總覽</button>
+      <button class="nav-item" data-page="market"><span>▤</span> 股票行情</button>
+      <button class="nav-item" data-page="trade"><span>⇄</span> 交易中心</button>
+      <div class="side-label">我的帳戶</div>
+      <button class="nav-item" data-page="portfolio"><span>◫</span> 我的資產</button>
+      <button class="nav-item" data-page="orders"><span>☷</span> 委託與成交</button>
+      <button class="nav-item" data-page="performance"><span>⌁</span> 投資績效</button>
+      <div class="sidebar-bottom">
+        <div class="demo-note"><span class="pulse"></span> 示範市場運作中</div>
+        <small>本網站目前為前端展示原型<br>資料皆為虛構模擬資料</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">C</span><b>CJKX</b></div>
+        <div class="breadcrumb">旗津聯合王國 <span>/</span> <b id="crumb">市場總覽</b></div>
+        <div class="top-actions">
+          <span class="market-status"><i></i> 模擬交易時段</span>
+          <button class="user-chip" id="loginBtn">訪客模式　⌄</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="page-heading">
+          <div><div class="eyebrow">CJKX MARKET WATCH</div><h1>市場總覽</h1><p>掌握旗津聯合王國證券市場即時動態。</p></div>
+          <div class="date-pill" id="today">—</div>
+        </div>
+        <div class="hero-index panel">
+          <div><div class="muted">旗津國綜合指數 <span class="tag">CJKI</span></div><div class="index-number">12,846.32</div><div class="positive">▲ 186.52　(+1.47%) <span class="muted">較前一交易日</span></div></div>
+          <div class="index-meta"><div><small>成交金額</small><b>24.83M <em>UKD</em></b></div><div><small>成交股數</small><b>1,284,520</b></div><div><small>上市股票</small><b>12 檔</b></div></div>
+          <div class="hero-watermark">CJKX</div>
+        </div>
+        <div class="stat-grid">
+          <div class="panel stat"><span>上漲家數</span><b class="positive">08</b><small>市場上漲股票</small></div>
+          <div class="panel stat"><span>下跌家數</span><b class="negative">03</b><small>市場下跌股票</small></div>
+          <div class="panel stat"><span>平盤家數</span><b>01</b><small>價格持平股票</small></div>
+          <div class="panel stat"><span>市場成交量</span><b>1.28M</b><small>單位：股</small></div>
+        </div>
+        <div class="section-row"><div><h2>市場焦點</h2><p>依模擬成交表現整理</p></div><button class="text-btn" data-goto="market">查看全部股票 →</button></div>
+        <div class="panel table-panel">
+          <table><thead><tr><th>股票</th><th>最新成交價</th><th>漲跌</th><th>漲跌幅</th><th>成交量</th><th></th></tr></thead><tbody id="topStocks"></tbody></table>
+        </div>
+        <div class="disclaimer">※ 本頁指數、報價、成交量及市場狀態皆為虛構示範資料，不代表真實證券市場。</div>
+      </section>
+
+      <section class="page" id="page-market">
+        <div class="page-heading"><div><div class="eyebrow">LISTED SECURITIES</div><h1>股票行情</h1><p>瀏覽旗津聯合王國上市股票與市場報價。</p></div></div>
+        <div class="toolbar panel"><input id="stockSearch" placeholder="搜尋股票代號或名稱…"><span class="muted">報價單位：UKD／股</span></div>
+        <div class="panel table-panel"><table><thead><tr><th>股票代號</th><th>公司名稱</th><th>最新價</th><th>漲跌</th><th>漲跌幅</th><th>成交量（股）</th><th></th></tr></thead><tbody id="marketStocks"></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-stock">
+        <button class="back-btn" data-goto="market">← 返回股票行情</button>
+        <div class="stock-head"><div><div class="eyebrow" id="stockCode">CK001</div><h1 id="stockName">旗津國際控股</h1><span class="muted">普通股｜以股為交易單位</span></div><div class="stock-price"><b id="stockPrice">128.50</b><span class="positive" id="stockChange">▲ 3.63%</span></div></div>
+        <div class="stock-stats">
+          <div class="panel mini-stat"><small>開盤</small><b id="openPrice">125.00</b></div><div class="panel mini-stat"><small>最高</small><b id="highPrice">132.80</b></div><div class="panel mini-stat"><small>最低</small><b id="lowPrice">121.20</b></div><div class="panel mini-stat"><small>成交量</small><b id="stockVolume">84,215 股</b></div>
+        </div>
+        <div class="detail-grid">
+          <div class="panel chart-panel"><div class="panel-title"><div><h2>價格走勢</h2><small>模擬歷史 K 線</small></div><div class="periods"><button class="selected">日</button><button>週</button><button>月</button></div></div><canvas id="candles" height="310"></canvas><div class="legend"><span><i class="green-dot"></i> 上漲</span><span><i class="red-dot"></i> 下跌</span><span>MA5　MA20　MA60（示意）</span></div></div>
+          <div class="panel orderbook"><div class="panel-title"><div><h2>五檔報價</h2><small>買賣委託深度（示意）</small></div><span class="live-label">DEMO</span></div><div class="book-head"><span>買量</span><span>買價</span><span>賣價</span><span>賣量</span></div><div id="orderBook"></div><div class="spread">買賣價差 <b>0.10 UKD</b></div><button class="primary full" data-goto="trade">前往交易 →</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-trade">
+        <div class="page-heading"><div><div class="eyebrow">ORDER ENTRY</div><h1>交易中心</h1><p>提交模擬委託，體驗股票買賣流程。</p></div></div>
+        <div class="trade-layout">
+          <div class="panel trade-form">
+            <div class="tabs"><button class="selected" data-side="buy">買進／做多</button><button data-side="sell">賣出／做空</button></div>
+            <label>選擇股票<select id="tradeStock"></select></label>
+            <div class="two-fields"><label>委託類型<select id="orderType"><option>限價單</option><option>市價單（示範）</option></select></label><label>交易方式<select id="positionType"><option>現股</option><option>做多</option><option>做空</option></select></label></div>
+            <label>委託價格（UKD）<input id="tradePrice" type="number" min="0.01" step="0.01" value="128.50"></label>
+            <label>委託數量（股）<input id="tradeQty" type="number" min="1" step="1" value="10"></label>
+            <div class="estimate"><span>預估委託金額</span><b id="estimate">1,285.00 UKD</b></div>
+            <button class="primary full" id="submitOrder">提交模擬委託</button>
+            <p class="form-hint">目前不會扣款或產生真實持股。此按鈕只會建立本機示範委託紀錄。</p>
+          </div>
+          <div class="panel trade-info"><h2>下單須知</h2><div class="info-line"><span>交易貨幣</span><b>UKD 旗津幣</b></div><div class="info-line"><span>交易單位</span><b>1 股</b></div><div class="info-line"><span>漲跌幅限制</span><b>示範設定：不設限</b></div><div class="info-line"><span>撮合方式</span><b>尚未啟用</b></div><div class="notice-box">正式交易功能尚未連接後端。未來將加入資金檢查、庫存檢查、委託簿與價格／時間優先撮合。</div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-portfolio">
+        <div class="page-heading"><div><div class="eyebrow">MY ACCOUNT</div><h1>我的資產</h1><p>會員資產與持股概況。此版本使用示範資料。</p></div><span class="tag">訪客示範帳戶</span></div>
+        <div class="asset-grid"><div class="panel asset-main"><small>帳戶總資產（示範）</small><b>250,000.00 <em>UKD</em></b><span class="muted">尚未連接個人資料庫</span></div><div class="panel asset-card"><small>可用資金</small><b>120,000.00 UKD</b></div><div class="panel asset-card"><small>股票市值</small><b>130,000.00 UKD</b></div></div>
+        <div class="section-row"><div><h2>庫存明細</h2><p>示範持股，不代表真實帳戶</p></div></div>
+        <div class="panel table-panel"><table><thead><tr><th>股票</th><th>持有數量</th><th>參考價格</th><th>參考市值</th><th>未實現損益</th></tr></thead><tbody id="holdings"></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-orders">
+        <div class="page-heading"><div><div class="eyebrow">ORDER & TRADE RECORDS</div><h1>委託與成交</h1><p>查看本次瀏覽器工作階段建立的示範委託。</p></div></div>
+        <div class="panel table-panel"><table><thead><tr><th>時間</th><th>股票</th><th>方向</th><th>價格</th><th>數量</th><th>狀態</th></tr></thead><tbody id="ordersList"><tr><td colspan="6" class="empty">目前沒有示範委託紀錄。</td></tr></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-performance">
+        <div class="page-heading"><div><div class="eyebrow">PERFORMANCE</div><h1>投資績效</h1><p>未來將呈現帳戶淨值、報酬率與已實現損益。</p></div></div>
+        <div class="panel empty-panel"><div class="empty-icon">⌁</div><h2>績效分析尚未啟用</h2><p>待會員帳戶、成交紀錄與資產資料庫完成後，這裡將自動計算投資績效。</p></div>
+      </section>
+
+      <footer>© 2026 CJKX · Cijin Kingdom Exchange <span>旗津聯合王國證券交易所｜虛擬市場展示專案</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
