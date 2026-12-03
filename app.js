@@ -1,12 +1,10 @@
 const stocks = [
- {code:"CK001",name:"旗津國際控股",price:128.50,change:4.50,pct:3.63,volume:84215,open:125,high:132.8,low:121.2},
- {code:"CK002",name:"海峽能源",price:84.20,change:-1.60,pct:-1.86,volume:52680,open:86.1,high:87.2,low:82.5},
- {code:"CK003",name:"皇家航運",price:216.80,change:12.50,pct:6.12,volume:128420,open:205,high:220,low:202.5},
- {code:"CK004",name:"子午線金融",price:56.73,change:.47,pct:.84,volume:96300,open:56.2,high:57.8,low:55.6},
- {code:"CK005",name:"南島生技",price:42.15,change:-.85,pct:-1.98,volume:38210,open:43,high:43.5,low:41.8},
- {code:"CK006",name:"王國電信",price:102.40,change:1.2,pct:1.19,volume:61750,open:101.2,high:103.6,low:100.5},
- {code:"CK007",name:"旗津建設",price:73.80,change:0,pct:0,volume:21450,open:73.8,high:74.2,low:73.1},
- {code:"CK008",name:"白沙文化",price:31.60,change:.9,pct:2.93,volume:18320,open:30.7,high:32.1,low:30.2}
+ {code:"CK001",name:"旗津國皇家金",price:152.80,change:3.20,pct:2.14,volume:84215,open:150.1,high:155.6,low:149.2},
+ {code:"CK002",name:"子午線金控",price:88.40,change:1.15,pct:1.32,volume:52680,open:87.3,high:89.2,low:86.8},
+ {code:"CK003",name:"旗津國皇家主權基金",price:126.50,change:-0.80,pct:-0.63,volume:128420,open:127.8,high:129.1,low:125.4},
+ {code:"CK004",name:"矽津",price:74.20,change:2.60,pct:3.63,volume:96300,open:72.1,high:75.8,low:71.6},
+ {code:"CK005",name:"沛英電",price:63.80,change:-1.25,pct:-1.92,volume:38210,open:65.2,high:65.5,low:62.9},
+ {code:"CK006",name:"皇家郵政",price:48.60,change:0.35,pct:0.73,volume:61750,open:48.2,high:49.1,low:47.9}
 ];
 let currentStock=stocks[0], side="buy", orders=[];
 const $=id=>document.getElementById(id);
@@ -16,7 +14,7 @@ function stockRow(s,detail=false){return `<tr><td><button class="stock-link" dat
 function renderTables(){
  $("topStocks").innerHTML=stocks.slice(0,5).map(s=>stockRow(s)).join("");
  $("marketStocks").innerHTML=stocks.map(s=>stockRow(s,true)).join("");
- $("holdings").innerHTML=[["CK001",200,128.5,25700,1250],["CK003",100,216.8,21680,1680],["CK004",1000,56.73,56730,-270]].map(r=>`<tr><td>${r[0]}</td><td>${r[1].toLocaleString()} 股</td><td>${fmt(r[2])}</td><td>${fmt(r[3])} UKD</td><td class="${r[4]>=0?"positive":"negative"}">${sign(r[4])}${fmt(r[4])} UKD</td></tr>`).join("");
+ $("holdings").innerHTML=[["CK001",200,152.8,30560,640],["CK003",100,126.5,12650,-80],["CK004",1000,74.2,74200,2600]].map(r=>{const s=stocks.find(x=>x.code===r[0]);return `<tr><td>${r[0]}｜${s.name}</td><td>${r[1].toLocaleString()} 股</td><td>${fmt(r[2])}</td><td>${fmt(r[3])} UKD</td><td class="${r[4]>=0?"positive":"negative"}">${sign(r[4])}${fmt(r[4])} UKD</td></tr>`}).join("");
  $("tradeStock").innerHTML=stocks.map(s=>`<option value="${s.code}">${s.code}｜${s.name}</option>`).join("");
 }
 function showPage(name){

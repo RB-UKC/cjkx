@@ -45,12 +45,12 @@
         </div>
         <div class="hero-index panel">
           <div><div class="muted">旗津國綜合指數 <span class="tag">CJKI</span></div><div class="index-number">12,846.32</div><div class="positive">▲ 186.52　(+1.47%) <span class="muted">較前一交易日</span></div></div>
-          <div class="index-meta"><div><small>成交金額</small><b>24.83M <em>UKD</em></b></div><div><small>成交股數</small><b>1,284,520</b></div><div><small>上市股票</small><b>12 檔</b></div></div>
+          <div class="index-meta"><div><small>成交金額</small><b>24.83M <em>UKD</em></b></div><div><small>成交股數</small><b>1,284,520</b></div><div><small>上市股票</small><b>6 檔</b></div></div>
           <div class="hero-watermark">CJKX</div>
         </div>
         <div class="stat-grid">
-          <div class="panel stat"><span>上漲家數</span><b class="positive">08</b><small>市場上漲股票</small></div>
-          <div class="panel stat"><span>下跌家數</span><b class="negative">03</b><small>市場下跌股票</small></div>
+          <div class="panel stat"><span>上漲家數</span><b class="positive">04</b><small>市場上漲股票</small></div>
+          <div class="panel stat"><span>下跌家數</span><b class="negative">02</b><small>市場下跌股票</small></div>
           <div class="panel stat"><span>平盤家數</span><b>01</b><small>價格持平股票</small></div>
           <div class="panel stat"><span>市場成交量</span><b>1.28M</b><small>單位：股</small></div>
         </div>
@@ -69,9 +69,9 @@
 
       <section class="page" id="page-stock">
         <button class="back-btn" data-goto="market">← 返回股票行情</button>
-        <div class="stock-head"><div><div class="eyebrow" id="stockCode">CK001</div><h1 id="stockName">旗津國際控股</h1><span class="muted">普通股｜以股為交易單位</span></div><div class="stock-price"><b id="stockPrice">128.50</b><span class="positive" id="stockChange">▲ 3.63%</span></div></div>
+        <div class="stock-head"><div><div class="eyebrow" id="stockCode">CK001</div><h1 id="stockName">旗津國皇家金</h1><span class="muted">普通股｜以股為交易單位</span></div><div class="stock-price"><b id="stockPrice">152.80</b><span class="positive" id="stockChange">▲ 2.14%</span></div></div>
         <div class="stock-stats">
-          <div class="panel mini-stat"><small>開盤</small><b id="openPrice">125.00</b></div><div class="panel mini-stat"><small>最高</small><b id="highPrice">132.80</b></div><div class="panel mini-stat"><small>最低</small><b id="lowPrice">121.20</b></div><div class="panel mini-stat"><small>成交量</small><b id="stockVolume">84,215 股</b></div>
+          <div class="panel mini-stat"><small>開盤</small><b id="openPrice">150.10</b></div><div class="panel mini-stat"><small>最高</small><b id="highPrice">155.60</b></div><div class="panel mini-stat"><small>最低</small><b id="lowPrice">149.20</b></div><div class="panel mini-stat"><small>成交量</small><b id="stockVolume">84,215 股</b></div>
         </div>
         <div class="detail-grid">
           <div class="panel chart-panel"><div class="panel-title"><div><h2>價格走勢</h2><small>模擬歷史 K 線</small></div><div class="periods"><button class="selected">日</button><button>週</button><button>月</button></div></div><canvas id="candles" height="310"></canvas><div class="legend"><span><i class="green-dot"></i> 上漲</span><span><i class="red-dot"></i> 下跌</span><span>MA5　MA20　MA60（示意）</span></div></div>
@@ -86,7 +86,7 @@
             <div class="tabs"><button class="selected" data-side="buy">買進／做多</button><button data-side="sell">賣出／做空</button></div>
             <label>選擇股票<select id="tradeStock"></select></label>
             <div class="two-fields"><label>委託類型<select id="orderType"><option>限價單</option><option>市價單（示範）</option></select></label><label>交易方式<select id="positionType"><option>現股</option><option>做多</option><option>做空</option></select></label></div>
-            <label>委託價格（UKD）<input id="tradePrice" type="number" min="0.01" step="0.01" value="128.50"></label>
+            <label>委託價格（UKD）<input id="tradePrice" type="number" min="0.01" step="0.01" value="152.80"></label>
             <label>委託數量（股）<input id="tradeQty" type="number" min="1" step="1" value="10"></label>
             <div class="estimate"><span>預估委託金額</span><b id="estimate">1,285.00 UKD</b></div>
             <button class="primary full" id="submitOrder">提交模擬委託</button>
