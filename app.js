@@ -38,7 +38,85 @@ document.querySelectorAll("[data-side]").forEach(b=>b.addEventListener("click",(
 $("tradePrice").addEventListener("input",updateEstimate);$("tradeQty").addEventListener("input",updateEstimate);
 $("tradeStock").addEventListener("change",e=>{const s=stocks.find(x=>x.code===e.target.value);$("tradePrice").value=s.price;updateEstimate()});
 $("submitOrder").addEventListener("click",()=>{const qty=Number($("tradeQty").value),price=Number($("tradePrice").value),code=$("tradeStock").value;if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<=0){toast("請輸入有效的價格與股數。");return}orders.unshift({time:new Date().toLocaleString("zh-TW"),code,side:side==="buy"?"買進":"賣出",price,qty});renderOrders();toast("已建立本機示範委託，尚未真正成交。")});
-$("loginBtn").addEventListener("click",()=>toast("會員登入功能將於下一階段連接 Supabase。"));
+// Supabase Auth：僅處理會員身分驗證；資產及交易仍是展示資料，尚未接入資料庫。
+const SUPABASE_URL = "https://bovgclvvgobgaqfrdegm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Bhk-9oHc-wVD9tK-UbNMuQ_zMd2R2qf";
+let supabaseClient = null;
+let authMode = "login";
+let currentUser = null;
+
+function setAuthMessage(message, isError=false){
+ const el=$("authMessage"); el.textContent=message; el.classList.toggle("error",isError);
+}
+function openAuthModal(mode="login"){
+ authMode=mode; setAuthMessage("");
+ $("authBackdrop").classList.add("open"); $("authBackdrop").setAttribute("aria-hidden","false");
+ renderAuthMode(); setTimeout(()=>$("authEmail").focus(),50);
+}
+function closeAuthModal(){ $("authBackdrop").classList.remove("open"); $("authBackdrop").setAttribute("aria-hidden","true"); }
+function renderAuthMode(){
+ const signup=authMode==="signup", reset=authMode==="reset", update=authMode==="update";
+ $("authTitle").textContent=update?"設定新密碼":(reset?"重設密碼":(signup?"建立會員帳戶":"會員登入"));
+ $("authSubtitle").textContent=update?"請設定新的會員密碼。":(reset?"輸入註冊時使用的電子郵件，我們會寄送密碼重設連結。":(signup?"建立 CJKX 會員，開始使用個人帳戶。":"登入旗津聯合王國證券交易所會員帳戶。"));
+ $("showLogin").classList.toggle("selected",!signup&&!reset); $("showSignup").classList.toggle("selected",signup);
+ $("showLogin").style.display=(reset||update)?"none":""; $("showSignup").style.display=(reset||update)?"none":"";
+ $("passwordLabel").classList.toggle("hidden",reset); $("authPassword").required=!reset;
+ $("confirmPasswordLabel").classList.toggle("hidden",!(signup||update)); $("authConfirmPassword").required=signup||update;
+ $("forgotPassword").style.display=(!signup&&!reset&&!update)?"inline-block":"none";
+ $("authSubmit").textContent=update?"更新密碼":(reset?"寄送重設連結":(signup?"建立帳戶":"登入"));
+ $("authPassword").autocomplete=(signup||update)?"new-password":"current-password";
+}
+function updateUserUI(user){
+ currentUser=user||null;
+ const btn=$("loginBtn");
+ if(user){ const email=user.email||"已登入會員"; btn.textContent=email+"　⌄"; btn.title="點擊查看會員選項"; }
+ else {btn.textContent="訪客模式　⌄";btn.title="登入或註冊 CJKX 會員";}
+}
+async function initSupabaseAuth(){
+ if(!window.supabase?.createClient){ toast("Supabase SDK 載入失敗，請重新整理頁面。"); return; }
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error) console.error("讀取登入狀態失敗：",error);
+ updateUserUI(session?.user||null);
+ supabaseClient.auth.onAuthStateChange((event,newSession)=>{updateUserUI(newSession?.user||null);if(event==="PASSWORD_RECOVERY"){openAuthModal("update");setAuthMessage("請輸入新的密碼。");}});
+}
+$("loginBtn").addEventListener("click",()=>{
+ if(currentUser){
+  const choice=window.confirm(`目前登入：${currentUser.email}\n\n按「確定」登出；按「取消」關閉。`);
+  if(choice) supabaseClient?.auth.signOut().then(({error})=>{if(error)toast("登出失敗，請稍後再試。");else toast("已安全登出。");});
+ } else openAuthModal("login");
+});
+$("authClose").addEventListener("click",closeAuthModal);
+$("authBackdrop").addEventListener("click",e=>{if(e.target===$("authBackdrop"))closeAuthModal();});
+$("showLogin").addEventListener("click",()=>{authMode="login";setAuthMessage("");renderAuthMode();});
+$("showSignup").addEventListener("click",()=>{authMode="signup";setAuthMessage("");renderAuthMode();});
+$("forgotPassword").addEventListener("click",()=>{authMode="reset";setAuthMessage("");renderAuthMode();});
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault(); if(!supabaseClient){setAuthMessage("連線尚未初始化，請重新整理頁面。",true);return;}
+ const email=$("authEmail").value.trim(), password=$("authPassword").value, submit=$("authSubmit");
+ submit.disabled=true; submit.textContent="處理中…"; setAuthMessage("");
+ try{
+  if(authMode==="signup"||authMode==="update"){
+   if(password.length<8) throw new Error("密碼至少需要 8 個字元。");
+   if(password!==$("authConfirmPassword").value) throw new Error("兩次輸入的密碼不一致。");
+   if(authMode==="update"){const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;closeAuthModal();toast("密碼已更新。");return;}
+   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+   if(error) throw error;
+   if(data.session){closeAuthModal();toast("會員註冊成功，已登入 CJKX。");}
+   else setAuthMessage("註冊資料已送出！請至電子郵件收件匣完成驗證，再回到 CJKX 登入。");
+  } else if(authMode==="reset"){
+   const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+   if(error) throw error; setAuthMessage("若此信箱已註冊，系統會寄送密碼重設信，請檢查收件匣及垃圾郵件。");
+  } else {
+   const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+   if(error) throw error; updateUserUI(data.user); closeAuthModal(); toast("登入成功，歡迎回到 CJKX。");
+  }
+ }catch(err){
+  const msg=err?.message||"操作失敗，請稍後再試。";
+  setAuthMessage(msg,true);
+ }finally{submit.disabled=false;renderAuthMode();}
+});
+initSupabaseAuth().catch(err=>{console.error(err);toast("Supabase 初始化失敗，請檢查網路與專案設定。");});
 $("today").textContent=new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric"});
 renderTables();renderBook();updateEstimate();renderOrders();
 window.addEventListener("resize",()=>{if($("page-stock").classList.contains("active"))drawCandles()});
