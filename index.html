@@ -97,15 +97,15 @@
       </section>
 
       <section class="page" id="page-portfolio">
-        <div class="page-heading"><div><div class="eyebrow">MY ACCOUNT</div><h1>我的資產</h1><p>會員資產與持股概況。此版本使用示範資料。</p></div><span class="tag">訪客示範帳戶</span></div>
-        <div class="asset-grid"><div class="panel asset-main"><small>帳戶總資產（示範）</small><b>250,000.00 <em>UKD</em></b><span class="muted">尚未連接個人資料庫</span></div><div class="panel asset-card"><small>可用資金</small><b>120,000.00 UKD</b></div><div class="panel asset-card"><small>股票市值</small><b>130,000.00 UKD</b></div></div>
-        <div class="section-row"><div><h2>庫存明細</h2><p>示範持股，不代表真實帳戶</p></div></div>
-        <div class="panel table-panel"><table><thead><tr><th>股票</th><th>持有數量</th><th>參考價格</th><th>參考市值</th><th>未實現損益</th></tr></thead><tbody id="holdings"></tbody></table></div>
+        <div class="page-heading"><div><div class="eyebrow">MY ACCOUNT</div><h1>我的資產</h1><p>以下資料直接讀取目前登入會員的 Supabase 帳戶。</p></div><span class="tag" id="portfolioMember">尚未登入</span></div>
+        <div class="asset-grid"><div class="panel asset-main"><small>帳戶總資產</small><b id="totalAssets">— <em>UKD</em></b><span class="muted" id="assetUpdated">登入後載入個人資產</span></div><div class="panel asset-card"><small>可用資金</small><b id="cashBalance">— UKD</b></div><div class="panel asset-card"><small>股票市值</small><b id="stockValue">— UKD</b></div></div>
+        <div class="section-row"><div><h2>庫存明細</h2><p>僅顯示目前登入會員自己的持股</p></div></div>
+        <div class="panel table-panel"><table><thead><tr><th>股票</th><th>持有數量</th><th>參考價格</th><th>參考市值</th></tr></thead><tbody id="holdings"><tr><td colspan="4" class="empty">請先登入會員。</td></tr></tbody></table></div>
       </section>
 
       <section class="page" id="page-orders">
-        <div class="page-heading"><div><div class="eyebrow">ORDER & TRADE RECORDS</div><h1>委託與成交</h1><p>查看本次瀏覽器工作階段建立的示範委託。</p></div></div>
-        <div class="panel table-panel"><table><thead><tr><th>時間</th><th>股票</th><th>方向</th><th>價格</th><th>數量</th><th>狀態</th></tr></thead><tbody id="ordersList"><tr><td colspan="6" class="empty">目前沒有示範委託紀錄。</td></tr></tbody></table></div>
+        <div class="page-heading"><div><div class="eyebrow">ACCOUNT ACTIVITY</div><h1>交易與資金紀錄</h1><p>顯示目前登入會員的資料庫紀錄。</p></div></div>
+        <div class="panel table-panel"><table><thead><tr><th>時間</th><th>類型</th><th>金額</th><th>說明</th></tr></thead><tbody id="ordersList"><tr><td colspan="4" class="empty">請先登入會員。</td></tr></tbody></table></div>
       </section>
 
       <section class="page" id="page-performance">

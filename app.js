@@ -24,6 +24,7 @@ function showPage(name){
  const labels={overview:"市場總覽",market:"股票行情",stock:"股票詳細資訊",trade:"交易中心",portfolio:"我的資產",orders:"委託與成交",performance:"投資績效"};
  $("crumb").textContent=labels[name]||"市場總覽";
  if(name==="stock")drawCandles();
+ if(name==="portfolio"||name==="orders") loadMemberData();
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function openStock(code){currentStock=stocks.find(s=>s.code===code)||stocks[0];$("stockCode").textContent=currentStock.code;$("stockName").textContent=currentStock.name;$("stockPrice").textContent=fmt(currentStock.price);$("stockChange").textContent=`${currentStock.pct>=0?"▲":"▼"} ${Math.abs(currentStock.pct).toFixed(2)}%`;$("stockChange").className=currentStock.pct>=0?"positive":"negative";$("openPrice").textContent=fmt(currentStock.open);$("highPrice").textContent=fmt(currentStock.high);$("lowPrice").textContent=fmt(currentStock.low);$("stockVolume").textContent=currentStock.volume.toLocaleString()+" 股";renderBook();showPage("stock")}
@@ -70,7 +71,43 @@ function updateUserUI(user){
  currentUser=user||null;
  const btn=$("loginBtn");
  if(user){ const email=user.email||"已登入會員"; btn.textContent=email+"　⌄"; btn.title="點擊查看會員選項"; }
- else {btn.textContent="訪客模式　⌄";btn.title="登入或註冊 CJKX 會員";}
+ else {btn.textContent="訪客模式　⌄";btn.title="登入或註冊 CJKX 會員"; renderEmptyMemberData();}
+}
+function renderEmptyMemberData(){
+ if($("portfolioMember")) $("portfolioMember").textContent="尚未登入";
+ if($("totalAssets")) $("totalAssets").innerHTML='— <em>UKD</em>';
+ if($("cashBalance")) $("cashBalance").textContent="— UKD";
+ if($("stockValue")) $("stockValue").textContent="— UKD";
+ if($("assetUpdated")) $("assetUpdated").textContent="登入後載入個人資產";
+ if($("holdings")) $("holdings").innerHTML='<tr><td colspan="4" class="empty">請先登入會員。</td></tr>';
+ if($("ordersList")) $("ordersList").innerHTML='<tr><td colspan="4" class="empty">請先登入會員。</td></tr>';
+}
+async function loadMemberData(){
+ if(!supabaseClient||!currentUser){renderEmptyMemberData();return;}
+ const uid=currentUser.id;
+ try{
+  const [accountRes,holdingRes,transactionRes]=await Promise.all([
+   supabaseClient.from("accounts").select("balance,currency").eq("user_id",uid).maybeSingle(),
+   supabaseClient.from("holdings").select("stock_code,quantity").eq("user_id",uid),
+   supabaseClient.from("transactions").select("transaction_type,amount,description,created_at").eq("user_id",uid).order("created_at",{ascending:false}).limit(50)
+  ]);
+  for(const r of [accountRes,holdingRes,transactionRes]) if(r.error) throw r.error;
+  const balance=Number(accountRes.data?.balance||0);
+  const holdings=holdingRes.data||[];
+  let marketValue=0;
+  const holdingRows=holdings.map(h=>{
+   const s=stocks.find(x=>x.code===h.stock_code); const qty=Number(h.quantity||0); const price=s?.price||0; const value=qty*price; marketValue+=value;
+   return `<tr><td>${h.stock_code}${s?"｜"+s.name:""}</td><td>${qty.toLocaleString("en-US")} 股</td><td>${fmt(price)} UKD</td><td>${fmt(value)} UKD</td></tr>`;
+  }).join("");
+  $("portfolioMember").textContent=currentUser.email||"CJKX 會員";
+  $("cashBalance").textContent=fmt(balance)+" UKD";
+  $("stockValue").textContent=fmt(marketValue)+" UKD";
+  $("totalAssets").innerHTML=fmt(balance+marketValue)+' <em>UKD</em>';
+  $("assetUpdated").textContent="已連線至會員資料庫";
+  $("holdings").innerHTML=holdingRows||'<tr><td colspan="4" class="empty">目前尚無股票持倉。</td></tr>';
+  const tx=transactionRes.data||[];
+  $("ordersList").innerHTML=tx.length?tx.map(t=>`<tr><td>${new Date(t.created_at).toLocaleString("zh-TW")}</td><td>${t.transaction_type||"—"}</td><td>${fmt(t.amount||0)} UKD</td><td>${t.description||"—"}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">目前尚無交易或資金紀錄。</td></tr>';
+ }catch(err){console.error("讀取會員資產失敗：",err);toast("會員已登入，但資產資料讀取失敗。請檢查資料表欄位或 RLS 設定。");}
 }
 async function initSupabaseAuth(){
  if(!window.supabase?.createClient){ toast("Supabase SDK 載入失敗，請重新整理頁面。"); return; }
@@ -78,7 +115,12 @@ async function initSupabaseAuth(){
  const {data:{session},error}=await supabaseClient.auth.getSession();
  if(error) console.error("讀取登入狀態失敗：",error);
  updateUserUI(session?.user||null);
- supabaseClient.auth.onAuthStateChange((event,newSession)=>{updateUserUI(newSession?.user||null);if(event==="PASSWORD_RECOVERY"){openAuthModal("update");setAuthMessage("請輸入新的密碼。");}});
+ if(session?.user) await loadMemberData();
+ supabaseClient.auth.onAuthStateChange((event,newSession)=>{
+  updateUserUI(newSession?.user||null);
+  if(newSession?.user) setTimeout(()=>loadMemberData(),0);
+  if(event==="PASSWORD_RECOVERY"){openAuthModal("update");setAuthMessage("請輸入新的密碼。");}
+ });
 }
 $("loginBtn").addEventListener("click",()=>{
  if(currentUser){
