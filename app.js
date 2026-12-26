@@ -14,7 +14,7 @@ function stockRow(s,detail=false){return `<tr><td><button class="stock-link" dat
 function renderTables(){
  $("topStocks").innerHTML=stocks.slice(0,5).map(s=>stockRow(s)).join("");
  $("marketStocks").innerHTML=stocks.map(s=>stockRow(s,true)).join("");
- $("holdings").innerHTML=[["CK001",200,152.8,30560,640],["CK003",100,126.5,12650,-80],["CK004",1000,74.2,74200,2600]].map(r=>{const s=stocks.find(x=>x.code===r[0]);return `<tr><td>${r[0]}｜${s.name}</td><td>${r[1].toLocaleString()} 股</td><td>${fmt(r[2])}</td><td>${fmt(r[3])} UKD</td><td class="${r[4]>=0?"positive":"negative"}">${sign(r[4])}${fmt(r[4])} UKD</td></tr>`}).join("");
+ // 會員持倉不可在此填入示範資料；由 loadMemberData() 從 Supabase 載入。
  $("tradeStock").innerHTML=stocks.map(s=>`<option value="${s.code}">${s.code}｜${s.name}</option>`).join("");
 }
 function showPage(name){
@@ -85,6 +85,7 @@ function renderEmptyMemberData(){
 async function loadMemberData(){
  if(!supabaseClient||!currentUser){renderEmptyMemberData();return;}
  const uid=currentUser.id;
+ if($("portfolioMember")) $("portfolioMember").textContent=(currentUser.email||"CJKX 會員")+"（讀取中）";
  try{
   const [accountRes,holdingRes,transactionRes]=await Promise.all([
    supabaseClient.from("accounts").select("balance,currency").eq("user_id",uid).maybeSingle(),
@@ -107,7 +108,11 @@ async function loadMemberData(){
   $("holdings").innerHTML=holdingRows||'<tr><td colspan="4" class="empty">目前尚無股票持倉。</td></tr>';
   const tx=transactionRes.data||[];
   $("ordersList").innerHTML=tx.length?tx.map(t=>`<tr><td>${new Date(t.created_at).toLocaleString("zh-TW")}</td><td>${t.transaction_type||"—"}</td><td>${fmt(t.amount||0)} UKD</td><td>${t.description||"—"}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">目前尚無交易或資金紀錄。</td></tr>';
- }catch(err){console.error("讀取會員資產失敗：",err);toast("會員已登入，但資產資料讀取失敗。請檢查資料表欄位或 RLS 設定。");}
+ }catch(err){
+  console.error("讀取會員資產失敗：",err);
+  if($("portfolioMember")) $("portfolioMember").textContent=(currentUser?.email||"CJKX 會員")+"（資料讀取失敗）";
+  toast("會員已登入，但資產資料讀取失敗。請檢查資料表欄位或 RLS 設定。");
+ }
 }
 async function initSupabaseAuth(){
  if(!window.supabase?.createClient){ toast("Supabase SDK 載入失敗，請重新整理頁面。"); return; }
